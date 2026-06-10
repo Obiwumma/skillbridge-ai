@@ -1,0 +1,30 @@
+# ── SkillBridge AI Service ────────────────────────────────────────────────────
+#
+# Usage:
+#   docker compose up -d
+#   docker compose up -d --build   # after code changes
+#   docker compose logs -f ai
+#   docker compose down
+
+name: skillbridge
+
+services:
+  ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: skillbridge_ai
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      QDRANT_URL: ${QDRANT_URL}
+      qdrant_api_key: ${QDRANT_API_KEY}
+      POSTGRES_DSN: ${POSTGRES_DSN}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
